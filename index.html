@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#243b53">
+<title>Kindergarten Math Randomizer</title>
+<style>
+:root{--navy:#243b53;--blue:#3b82f6;--cream:#fffaf0;--ink:#172334;--muted:#64748b;--line:#dbe3ec;--green:#dff4e5}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(145deg,#f4f8fc,#fffaf0);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+header{background:var(--navy);color:white;text-align:center;padding:22px 16px 18px}
+header h1{font-size:clamp(24px,5vw,38px);margin:0;letter-spacing:.03em} header p{margin:6px 0 0;color:#dbeafe;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:18px 14px 32px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+button,select{font:inherit}
+.tab{border:2px solid var(--line);background:white;border-radius:14px;padding:13px;font-weight:800;font-size:17px;color:var(--navy)}
+.tab.active{background:#e7f0ff;border-color:var(--blue);color:#174ea6}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 8px 24px #1e3a5f0d}
+.levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 15px}
+.level{border:1.5px solid var(--line);background:#f8fafc;border-radius:12px;padding:10px 14px;font-weight:750;color:var(--navy)}
+.level.active{background:#e8f5ec;border-color:#55a36b;color:#176333}
+.instruction{text-align:center;color:var(--muted);font-size:14px;margin:0 0 12px}
+.stage{min-height:270px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);padding:12px 4px;flex-wrap:nowrap}
+.domino{container-type:inline-size;width:min(100%,540px);aspect-ratio:2/1;flex-shrink:1;min-width:0;border:3px solid #1f2937;border-radius:16px;background:#fff;display:flex;overflow:hidden;box-shadow:0 7px 0 #d7dde5,0 10px 18px #1723341c}
+.stage.compare .domino{width:calc((100% - clamp(8px,3vw,28px))/2)}
+.half{position:relative;flex:1;min-width:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:3cqw;gap:1cqw}
+.half:first-child{border-right:3px solid #1f2937}
+.dot{width:10cqw;aspect-ratio:1;border-radius:50%;background:#172334;align-self:center;justify-self:center}
+.num{font-size:clamp(100px,25vw,240px);font-weight:850;line-height:1;color:#172334;letter-spacing:-.06em}
+.welcome{text-align:center;color:var(--navy);font-size:clamp(28px,6vw,54px);font-weight:850;line-height:1.15;letter-spacing:.01em}
+.star{display:block;color:#e5a51b;font-size:clamp(60px,12vw,110px);line-height:1.15;margin-bottom:12px}
+.compare-label{font-size:13px;color:var(--muted);font-weight:700;text-align:center;margin-top:-5px}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.new{background:#2563eb;color:white;border:0;border-radius:15px;padding:15px 30px;font-size:20px;font-weight:850;box-shadow:0 4px 0 #1747a0;min-width:190px}
+.new:active{transform:translateY(2px);box-shadow:0 2px 0 #1747a0}
+.home{background:#f1f5f9;color:var(--navy);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:15px}
+@media(min-width:700px){main{padding-top:24px}.stage{min-height:340px}}
+@media(max-height:850px) and (orientation:landscape){header{padding:8px 12px}header p{margin:2px 0 0}main{padding:8px 14px 12px}.tabs{margin-bottom:8px}.tab{padding:8px}.panel{padding:10px}.levels{margin-bottom:6px}.level{padding:7px 12px}.instruction{margin-bottom:4px}.stage{min-height:0;height:clamp(115px,calc(100vh - 350px),300px);padding:4px}.domino{max-width:calc(2 * clamp(105px,calc(100vh - 358px),290px))}.num{font-size:clamp(70px,calc(100vh - 365px),220px)}.star{font-size:55px;margin-bottom:4px}.welcome{font-size:32px}.controls{margin-top:6px}.new{padding:9px 25px}footer{margin-top:8px}}
+
+.landing{padding:clamp(20px,5vw,60px);text-align:center}.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}.choices .tab{font-size:clamp(18px,3vw,30px);padding:25px 10px;background:#e7f0ff;border-color:var(--blue)}.choices .tab:last-child{background:#e8f5ec;border-color:#55a36b;color:#176333}.tabLabel{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.tabIcon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1}.tabIcon svg{display:block}.nnBox{width:1.5em;height:1.5em}.nnBox.small{width:1.25em;height:1.25em}.settings,.range,.roundBar{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0;color:var(--navy);font-size:15px;font-weight:700}.settings select{border:1px solid var(--line);border-radius:8px;padding:6px;background:#f8fafc;color:var(--navy)}.switchLabel{display:inline-flex;align-items:center;gap:8px;position:relative;cursor:pointer} .switchLabel input{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;flex:none;width:46px;height:26px;margin:0;border:0;border-radius:20px;background:#a0aab7;cursor:pointer;vertical-align:middle}.switchLabel input:before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;transition:transform .15s}.switchLabel input:checked{background:#32845a}.switchLabel input:checked:before{transform:translateX(20px)}.switchLabel input:focus-visible{outline:3px solid var(--blue)}.switch{display:none}.range input{width:min(240px,55vw);accent-color:#2563eb}.roundBar{background:#edf4ff;border-radius:10px;padding:5px 12px;font-size:18px;gap:20px}.stop{background:transparent;border:0;color:#64748b;font-size:25px;line-height:1;min-width:44px;min-height:36px;cursor:pointer}.die{width:min(100%,270px);aspect-ratio:1}.die .half:first-child{border:0}.die .half{padding:6cqw;gap:2cqw}.die .dot{width:20cqw}.new:disabled{opacity:.55;box-shadow:none}.resultCount{display:block;font-size:clamp(32px,8vw,76px);margin-top:10px}.stage{height:auto}.stage .num{font-variant-numeric:tabular-nums}
+@media(max-height:850px) and (orientation:landscape){.settings,.range,.roundBar{margin:4px 0;gap:10px}.stage{height:clamp(90px,calc(100dvh - 445px),300px)}.domino{max-width:calc(2 * clamp(85px,calc(100dvh - 453px),290px))}.die{max-width:clamp(85px,calc(100dvh - 453px),270px)}.num{font-size:clamp(65px,calc(100dvh - 455px),220px)}.choices .tab{padding:16px 8px}.roundBar{padding:2px 8px}.stop{min-height:30px}}
+
+#activity.playing #gameTabs,#activity.playing .levels,#activity.playing #rangeBox,#activity.playing #settings{display:none!important}
+#activity.playing .stage{min-height:clamp(220px,46vh,460px)}
+#activity.playing .num{font-size:clamp(120px,32vw,320px)}
+#activity.playing .die{width:min(100%,340px)}
+@media(max-height:850px) and (orientation:landscape){#activity.playing .stage{min-height:0;height:clamp(100px,calc(100vh - 245px),440px);height:clamp(100px,calc(100dvh - 245px),440px)}#activity.playing .domino{max-width:calc(2 * clamp(90px,calc(100vh - 260px),410px))}#activity.playing .die{max-width:clamp(90px,calc(100vh - 260px),340px)}#activity.playing .num{font-size:clamp(80px,calc(100vh - 265px),320px)}}
+.countdownNum{font-size:clamp(56px,15vw,150px);font-weight:800;line-height:1;color:#c2410c;font-variant-numeric:tabular-nums}
+@media(max-height:850px) and (orientation:landscape){.countdownNum{font-size:clamp(45px,calc((100vh - 265px)*.5),150px)}}
+
+#arcade{text-align:center} .arcTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.arcTop button{min-height:42px}.arcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:14px 0}.arcCard{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:7px}.arcCard .symbol{font-size:44px;line-height:1.2}.buy{background:#218447;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:800;min-height:44px}.buy:disabled{opacity:.55}.arcBtn{border:2px solid var(--line);border-radius:13px;padding:12px;background:white;color:var(--navy);font-weight:800;min-height:44px}.arcBtn.selected{border-color:#258448;background:#e8f5ec}.answerRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.answer{font-size:clamp(32px,8vw,76px);border:2px solid #cbd5e1;background:white;border-radius:16px;min-height:90px;font-weight:850;color:var(--ink);touch-action:manipulation}.answer.good,.tileGood{background:#dcfce7!important;border-color:#258448!important}.answer.bad,.tileBad{background:#fee2e2!important;border-color:#dc6a6a!important}.arcStage{display:flex;justify-content:center;align-items:center;gap:14px;min-height:120px;margin:12px 0}.arcStage .domino{max-width:390px}.arcStage .die{max-width:220px}.arcStage .domino[role=button]{cursor:pointer}.arcStage .dot.skin{background:none;border-radius:0;display:grid;place-items:center;font-size:8cqw;line-height:1}.arcStage .die .dot.skin{font-size:17cqw}.arcStage .domino:focus-visible{outline:4px solid #2563eb}.arcPrompt{font-size:clamp(22px,4vw,32px);font-weight:850;color:var(--navy);margin:8px}.meter{height:10px;background:#e2e8f0;border-radius:12px;overflow:hidden}.meter>div{height:100%;background:#3b82f6;transition:width .1s linear}.buddyBig{font-size:90px;line-height:1.2}.feedback{min-height:26px;font-weight:800}.arcCount{min-height:220px;display:grid;place-items:center}.arcStats{display:flex;justify-content:space-between;gap:10px;font-weight:800;align-items:center}.arcStats span{white-space:nowrap}.arcResult{font-size:clamp(38px,8vw,80px);font-weight:850;color:var(--navy)}.arcMenu{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.arcMenu button{flex:1;min-width:100px}.arcFx{font-size:20px;display:block;min-height:24px}.arcCard button{width:100%}.arcChoice{max-width:360px}.arcChoice svg{width:50px;height:50px}.arcStage .domino{box-shadow:0 4px 0 #d7dde5}.arcStage .compareTile{width:calc((100% - 14px)/2)}@media(max-height:650px) and (orientation:landscape){.arcStage .domino{max-width:300px}.arcStage .die{max-width:140px}.arcStage{min-height:80px;margin:4px 0}.answer{min-height:60px;font-size:40px}.answerRow{margin:5px 0}.arcPrompt{font-size:22px}.arcTop{margin-bottom:4px}.arcCount{min-height:140px}}@media(prefers-reduced-motion:no-preference){.answer.good{animation:pop .18s ease-out}@keyframes pop{50%{transform:scale(1.04)}}}
+</style>
+</head>
+<body>
+<header><h1>KINDERGARTEN MATH</h1><p>Practice together • Play and learn</p></header>
+<main>
+ <section id="modeMenu" class="panel landing"><div class="welcome"><span class="star">★</span>Let’s play!</div><p>How do you want to play?</p><div class="choices"><button class="tab" onclick="adultMode()">👥 With a Grown-Up</button><button class="tab" onclick="arcadeHome()">🏆 Competitive Play</button></div></section><section id="arcade" class="panel hidden"></section><section id="landing" class="panel landing hidden"><div class="welcome"><span class="star">★</span>I want to play...</div><div class="choices"><button class="tab" onclick="setGame('domino')"><span class="tabLabel"><span class="tabIcon">⚄</span><span>Dots and Boxes!</span></span></button><button class="tab" onclick="setGame('nif')"><span class="tabLabel"><span class="tabIcon"><svg class="nnBox" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="9" width="122" height="122" rx="17" fill="#ffffff" stroke="#243b53" stroke-width="5"/><path d="M43 44 L65 27 H81 V100 H98 V113 H43 V100 H61 V49 L43 61 Z" fill="#243b53"/><path d="M48 40 H85 V53 H48 Z" fill="#dc4343"/><path d="M83 42 Q98 34 111 37 L101 45 L112 49 Q97 54 83 49 Z" fill="#dc4343"/><circle cx="87" cy="46" r="6" fill="#bd3030"/></svg></span><span>Number Ninjas!</span></span></button></div><div class="controls"><button class="home" onclick="modeHome()">← Play modes</button></div></section>
+ <div id="activity" class="hidden"><div class="tabs" id="gameTabs">
+  <button class="tab active" id="dominoTab" onclick="setGame('domino')"><span class="tabLabel"><span class="tabIcon">⚄</span><span>Dots and Boxes</span></span></button>
+  <button class="tab" id="nifTab" onclick="setGame('nif')"><span class="tabLabel"><span class="tabIcon"><svg class="nnBox small" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="9" width="122" height="122" rx="17" fill="#ffffff" stroke="#243b53" stroke-width="5"/><path d="M43 44 L65 27 H81 V100 H98 V113 H43 V100 H61 V49 L43 61 Z" fill="#243b53"/><path d="M48 40 H85 V53 H48 Z" fill="#dc4343"/><path d="M83 42 Q98 34 111 37 L101 45 L112 49 Q97 54 83 49 Z" fill="#dc4343"/><circle cx="87" cy="46" r="6" fill="#bd3030"/></svg></span><span>Number Ninjas</span></span></button>
+ </div>
+ <section class="panel">
+  <div id="dominoLevels" class="levels">
+   <button class="level active" onclick="setLevel(1)">Level 1 · 1–5 dots</button>
+   <button class="level" onclick="setLevel(2)">Level 2 · Up to 5</button>
+   <button class="level" onclick="setLevel(3)">Level 3 · Compare</button>
+  </div>
+  <div id="nifLevels" class="levels hidden">
+   <button class="level active" onclick="setLevel(1)">Level 1 · 1–10</button>
+   <button class="level" onclick="setLevel(2)">Level 2 · By tens</button>
+   <button class="level" onclick="setLevel(3)">Level 3 · 1–100</button>
+  </div>
+  <div id="rangeBox" class="range hidden"><label for="maximum">Maximum numeral: <strong id="maxValue">10</strong></label><input type="range" id="maximum" min="1" max="20" value="10" oninput="changeMax(this.value)"></div>
+  <div class="settings" id="settings"><label class="switchLabel">Countdown <input id="countdown" type="checkbox" onchange="settingsChanged()"><span class="switch"></span></label><label>Timer <select id="timer" onchange="settingsChanged()"><option value="0">Off</option><option value="60">Standard (1m)</option><option value="15">Rapid (15s)</option></select></label></div>
+  <div id="roundBar" class="roundBar hidden"><strong id="clock">1:00</strong><span>Completed: <b id="count">0</b></span><button class="stop" onclick="stopRound()" aria-label="Stop round">×</button></div>
+  <p class="instruction" id="instruction">Look at the domino. How many dots altogether?</p>
+  <div class="stage" id="stage" aria-live="polite"></div>
+  <div class="compare-label hidden" id="compareLabel">Which domino has more dots? Say its total.</div>
+  <div class="controls">
+   <button class="home" onclick="goHome()">Home</button><button id="practiceStop" class="stop hidden" onclick="stopRound()" aria-label="End practice" title="End practice">×</button><button id="newButton" class="new" onclick="generate()">NEW</button>
+  </div>
+ </section></div>
+ <footer id="foot">Math practice • No accounts required</footer>
+</main>
+<script>
+let game='domino', level=1, maximum=10, phase='ready', completed=0, deadline=0, tick=null;
+const $=id=>document.getElementById(id);
+try {const prefs=JSON.parse(localStorage.getItem('kg-math-preferences')||'{}'); maximum=Math.min(20,Math.max(1,Math.round(Number(prefs.maximum)||10))); $('countdown').checked=!!prefs.countdown; $('timer').value=['0','15','60'].includes(prefs.timer)?prefs.timer:'0';}catch(e){}
+function savePrefs(){try{localStorage.setItem('kg-math-preferences',JSON.stringify({maximum,countdown:$('countdown').checked,timer:$('timer').value}))}catch(e){}}
+function playing(on){$('activity').classList.toggle('playing',on);$('practiceStop').classList.toggle('hidden',!on||phase==='running');}
+function cancel(){clearInterval(tick);tick=null;phase='ready';playing(false);completed=0;$('roundBar').classList.add('hidden');$('newButton').disabled=false;}
+function goHome(){cancel();$('activity').classList.add('hidden');$('landing').classList.remove('hidden');}
+function settingsChanged(){savePrefs();welcome()}
+function changeMax(n){maximum=Number(n);decks.delete('nif:1:'+maximum);savePrefs();updateLevelButtons();welcome()}
+function stopRound(){welcome()}
+
+const decks=new Map();
+const stage=document.getElementById('stage');
+const instruction=document.getElementById('instruction');
+const compareLabel=document.getElementById('compareLabel');
+function setGame(g){
+ $('landing').classList.add('hidden');$('activity').classList.remove('hidden');
+ game=g;
+ document.getElementById('dominoTab').classList.toggle('active',g==='domino');
+ document.getElementById('nifTab').classList.toggle('active',g==='nif');
+ document.getElementById('dominoLevels').classList.toggle('hidden',g!=='domino');
+ document.getElementById('nifLevels').classList.toggle('hidden',g!=='nif');
+ level=1; updateLevelButtons(); welcome();
+}
+function setLevel(n){level=n;updateLevelButtons();welcome()}
+function updateLevelButtons(){
+ $('rangeBox').classList.toggle('hidden',!(game==='nif'&&level===1));$('maximum').value=maximum;$('maxValue').textContent=maximum;$('nifLevels').querySelector('.level').textContent='Level 1 · 1–'+maximum;
+ const id=game==='domino'?'dominoLevels':'nifLevels';
+ [...document.getElementById(id).querySelectorAll('.level')].forEach((b,i)=>b.classList.toggle('active',i===level-1));
+ instruction.textContent=game==='domino'?(level===3?'Which domino has more dots? Say its total.':level===1?'How many dots do you see?':'Look at the domino. How many dots altogether?'):'Look at the numeral. Say the number.';
+ compareLabel.classList.toggle('hidden',!(game==='domino'&&level===3));
+}
+function welcome(){
+ cancel();
+ stage.classList.remove('compare');
+ stage.innerHTML='<div class="welcome"><span class="star" aria-hidden="true">★</span>READY? LET’S BEGIN!</div>';
+ compareLabel.classList.add('hidden');
+}
+function problems(){
+ if(game==='nif') return Array.from({length:level===3?100:level===1?maximum:10},(_,i)=>(i+1)*(level===2?10:1));
+ if(level===1)return [1,2,3,4,5];
+ const max=5, pairs=[];
+ for(let a=0;a<=max;a++)for(let b=0;b<=max;b++)pairs.push([a,b]);
+ if(level<3)return pairs;
+ const comparisons=[];
+ for(const l of pairs)for(const r of pairs){
+  const x=l[0]+l[1],y=r[0]+r[1];
+  if(x>0&&y>0&&x!==y)comparisons.push([l,r]);
+ }
+ return comparisons;
+}
+function nextProblem(){
+ const key=game+':'+level+(game==='nif'&&level===1?':'+maximum:'');
+ let deck=decks.get(key);
+ if(!deck){deck={remaining:[],last:null};decks.set(key,deck)}
+ if(!deck.remaining.length){
+  deck.remaining=problems();
+  for(let i=deck.remaining.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck.remaining[i],deck.remaining[j]]=[deck.remaining[j],deck.remaining[i]]}
+  const end=deck.remaining.length-1;
+  if(JSON.stringify(deck.remaining[end])===deck.last){[deck.remaining[0],deck.remaining[end]]=[deck.remaining[end],deck.remaining[0]]}
+ }
+ const value=deck.remaining.pop();deck.last=JSON.stringify(value);return value;
+}
+function dots(n){
+ const wrap=document.createElement('div');wrap.className='half';
+ const positions={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8]};
+ positions[n].forEach(i=>{let d=document.createElement('i');d.className='dot';d.style.gridArea=`${Math.floor(i/3)+1}/${i%3+1}`;wrap.appendChild(d)});
+ return wrap;
+}
+function makeDomino(a,b){
+ const d=document.createElement('div');d.className='domino';d.append(dots(a),dots(b));return d;
+}
+function showProblem(){
+ stage.innerHTML='';
+ const compare=game==='domino'&&level===3;
+ stage.classList.toggle('compare',compare);
+ compareLabel.classList.toggle('hidden',!compare);
+ const problem=nextProblem();
+ if(game==='domino'){
+  if(compare)stage.append(makeDomino(...problem[0]),makeDomino(...problem[1]));
+  else if(level===1){const d=document.createElement('div');d.className='domino die';d.append(dots(problem));stage.append(d)}
+  else stage.appendChild(makeDomino(...problem));
+ }else{
+  const el=document.createElement('div');el.className='num';el.textContent=problem;stage.appendChild(el);
+ }
+}
+function updateClock(){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('count').textContent=completed;if(performance.now()>=deadline){finishRound();return false}return true}
+function finishRound(){clearInterval(tick);tick=null;phase='finished';playing(false);$('roundBar').classList.add('hidden');stage.classList.remove('compare');compareLabel.classList.add('hidden');stage.innerHTML='<div class="welcome"><span class="star">★</span>TIME’S UP!<span class="resultCount">'+completed+' completed</span></div>';$('newButton').disabled=false;}
+function generate(){
+ const seconds=Number($('timer').value);
+ if(phase==='counting')return;
+ if(phase==='running'){if(!updateClock())return;completed++;$('count').textContent=completed;showProblem();return;}
+ if(seconds){completed=0;phase='running';playing(true);deadline=performance.now()+seconds*1000;$('roundBar').classList.remove('hidden');showProblem();updateClock();tick=setInterval(updateClock,100);return;}
+ if($('countdown').checked){phase='counting';playing(true);$('newButton').disabled=true;stage.classList.remove('compare');compareLabel.classList.add('hidden');const beat=1000/1.3;const end=performance.now()+3*beat;const render=()=>{const remaining=Math.min(3,Math.ceil((end-performance.now())/beat));if(remaining<=0){clearInterval(tick);tick=null;phase='practice';$('newButton').disabled=false;showProblem();}else{stage.innerHTML='<div class="countdownNum">'+remaining+'</div>';}};render();tick=setInterval(render,50);return;}
+ phase='practice';playing(true);showProblem();
+}
+updateLevelButtons();welcome();
+</script>
+<script>
+const A=$('arcade');
+const blank={coins:0,owned:[],equip:{},buddies:[],active:0,records:{},rounds:0,muted:false};
+let P;try{P={...blank,...JSON.parse(localStorage.getItem('kg-arcade-v1')||'{}')}}catch{P={...blank}};
+function persist(){try{localStorage.setItem('kg-arcade-v1',JSON.stringify(P))}catch{}}
+let cg='domino',cl=1,ct=20,run=null,serial=0,job=null,ac=null,shopTab='domino',pending='',returnAfter='home';
+const icons={domino:'⚄',nif:$('nifTab').querySelector('svg').outerHTML};
+const names={domino:'Dots and Boxes!',nif:'Number Ninjas!'};
+function hideAll(){cancel();for(const id of ['modeMenu','landing','activity','arcade'])$(id).classList.add('hidden');}
+function clearArc(){serial++;clearInterval(job);job=null;run=null;try{speechSynthesis.cancel()}catch{}}
+function modeHome(){clearArc();hideAll();$('modeMenu').classList.remove('hidden');}
+function adultMode(){clearArc();hideAll();$('landing').classList.remove('hidden');}
+function arcShow(html){hideAll();A.classList.remove('hidden');A.innerHTML=html;}
+function top(title,back='arcadeHome()'){return `<div class="arcTop"><button class="home" onclick="${back}">← Back</button><strong>${title}</strong><span>🪙 ${P.coins.toLocaleString()}</span></div>`}
+function buddy(){return P.buddies[P.active]||null}
+const trees={egg:{name:'Egg',icon:'🥚',branches:['lizard','frog']},caterpillar:{name:'Caterpillar',icon:'🐛',branches:['bee','butterfly']},lizard:{name:'Lizard',icon:'🦎',next:'Baby Dragon',nextIcon:'🐲',final:'Sky Dragon',finalIcon:'🐉'},frog:{name:'Frog',icon:'🐸',next:'Royal Frog',nextIcon:'👑🐸',final:'Wizard Toad',finalIcon:'🧙🐸'},bee:{name:'Bee',icon:'🐝',next:'Royal Bee',nextIcon:'👑🐝',final:'Thunder Bug',finalIcon:'⚡🐝'},butterfly:{name:'Butterfly',icon:'🦋',next:'Fairy Butterfly',nextIcon:'✨🦋',final:'Rainbow Monarch',finalIcon:'🌈🦋'}};
+function buddyLook(b){if(!b)return {name:'No buddy yet',icon:'❔'};let t=trees[b.branch||b.root];return b.branch&&b.xp>=750?{name:t.final,icon:t.finalIcon}:b.branch&&b.xp>=250?{name:t.next,icon:t.nextIcon}:t;}
+function arcadeHome(){clearArc();let b=buddyLook(buddy());arcShow(top('Competitive Play','modeHome()')+`<div class="welcome">I want to play...</div><div class="choices">${Object.keys(names).map(g=>`<button class="tab arcChoice" onclick="setup('${g}')"><span class="tabLabel">${icons[g]} ${names[g]}</span></button>`).join('')}</div><div class="arcGrid"><button class="arcBtn" onclick="shop()">🛍️ Shop</button><button class="arcBtn" onclick="myBuddy()">${b.icon} My Buddy</button><button class="arcBtn" onclick="records()">🏆 My Records</button></div><button class="home" onclick="toggleMute();arcadeHome()">${P.muted?'🔇 Sound off':'🔊 Sound on'}</button><p class="instruction">Progress stays on this browser. No account needed.</p>`)}
+function toggleMute(){P.muted=!P.muted;persist();try{speechSynthesis.cancel()}catch{}}
+function setup(g){clearArc();cg=g;arcShow(top(names[g])+`<div class="welcome">Ready to play?</div><p>Choose a level</p><div class="arcMenu">${[1,2,3].map(i=>`<button class="arcBtn ${cl===i?'selected':''}" onclick="cl=${i};setup(cg)">Level ${i}<br><small>${g==='nif'?['1–10','By tens','1–100'][i-1]:['1–5 dots','Domino totals','Compare & count'][i-1]}</small></button>`).join('')}</div><p>Choose a time</p><div class="arcMenu">${[20,60].map(t=>`<button class="arcBtn ${ct===t?'selected':''}" onclick="ct=${t};setup(cg)">${t===20?'Rapid · 20s':'Standard · 1m'}</button>`).join('')}</div><p>Best: ${P.records[key()]||0} · ${[10,15,25][cl-1]} coins per correct problem</p>${g==='nif'?'<p class="instruction">Listen to the number and tap the matching numeral. Sound is required.</p>':''}<button class="new" onclick="startArc()">▶ PLAY</button>`)}
+function key(){return `${cg}:${cl}:${ct}`}
+function speech(text,done){let called=false;const finish=()=>{if(!called){called=true;done?.()}};try{if(!('speechSynthesis' in window)){finish();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=1.05;const voices=speechSynthesis.getVoices();const v=voices.find(v=>v.localService&&v.lang==='en-US')||voices.find(v=>v.lang==='en-US');if(v)u.voice=v;u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);setTimeout(finish,Math.max(1800,text.length*65))}catch{finish()}}
+function chime(){if(P.muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(660,ac.currentTime);o.frequency.setValueAtTime(880,ac.currentTime+.08);g.gain.setValueAtTime(.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.19);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch{}}
+function startArc(){clearArc();if(cg==='nif'&&!('speechSynthesis' in window)){arcShow(top('Sound unavailable')+'<p>This browser cannot speak the prompts. Try another browser or use With a Grown-Up.</p>');return}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{};if(cg==='nif')speech('Ready!');let token=serial;run={score:0,streak:0,best:0,wrong:0,deck:[],last:'',locked:true,deadline:0,step:0};const end=performance.now()+2000;function count(){if(token!==serial)return;let n=Math.ceil((end-performance.now())/(2000/3));if(n<=0){clearInterval(job);job=null;nextArc(true);return}arcShow(`<div class="arcTop"><button class="stop" onclick="setup(cg)" aria-label="Stop">×</button></div><div class="arcCount"><div class="countdownNum">${Math.min(3,n)}</div></div>`)}count();job=setInterval(count,40)}
+function pool(){if(cg==='nif')return Array.from({length:cl===3?100:10},(_,i)=>(i+1)*(cl===2?10:1));if(cl===1)return [1,2,3,4,5];let pairs=[];for(let a=0;a<=5;a++)for(let b=0;b<=5;b++)pairs.push([a,b]);if(cl===2)return pairs;return pairs.flatMap(a=>pairs.filter(b=>sum(a)>0&&sum(b)>0&&sum(a)!==sum(b)).map(b=>[a,b]))}
+function sum(a){return a[0]+a[1]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function choicesFor(n){let min=cg==='domino'?(cl===2?0:1):cl===2?10:1,max=cg==='domino'?(cl===1?5:10):cl===1?10:100,step=cg==='nif'&&cl===2?10:1;let near=[n-step,n+step,n-2*step,n+2*step];if(cg==='domino'&&cl===3)near.unshift(Math.min(...run.q.map(sum)));if(cg==='nif'&&cl===3&&n>=10&&n<100)near.unshift(Number(String(n).split('').reverse().join('')));let valid=[...new Set(near)].filter(x=>x>=min&&x<=max&&x!==n&&x%step===0);return shuffle([n,...valid.slice(0,2)])}
+function nextArc(first=false){if(!run)return;if(run.deadline&&performance.now()>=run.deadline){endArc();return}if(!run.deck.length){run.deck=shuffle(pool());if(JSON.stringify(run.deck.at(-1))===run.last)[run.deck[0],run.deck[run.deck.length-1]]=[run.deck.at(-1),run.deck[0]]}run.q=run.deck.pop();run.last=JSON.stringify(run.q);run.step=0;run.correct=cg==='nif'||cl===1?run.q:cl===2?sum(run.q):Math.max(...run.q.map(sum));run.opts=choicesFor(run.correct);run.locked=cg==='nif';renderArc();let token=serial,question=run.q;const unlock=()=>{if(token!==serial||!run||run.q!==question)return;run.locked=false;document.querySelectorAll('.answer').forEach(b=>b.disabled=false);if(first)beginClock()};if(cg==='nif')speech('Find '+run.correct+'!',unlock);else{run.locked=false;if(first)beginClock()}}
+function beginClock(){if(!run||run.deadline)return;run.deadline=performance.now()+ct*1000;job=setInterval(clockArc,60);clockArc()}
+function clockArc(){if(!run)return;let left=Math.max(0,run.deadline-performance.now());if($('arcTime'))$('arcTime').textContent='0:'+String(Math.ceil(left/1000)).padStart(2,'0');if(left>59000&&$('arcTime'))$('arcTime').textContent='1:00';if($('arcMeter'))$('arcMeter').style.width=(left/(ct*1000)*100)+'%';if(left<=0)endArc()}
+const catalog=[['domino','dot','classic','Classic','●',0],['domino','dot','stars','Stars','⭐',400],['domino','dot','hearts','Hearts','❤️',400],['domino','dot','frogs','Frogs','🐸',600],['domino','dot','butterflies','Butterflies','🦋',600],['domino','dot','diamonds','Diamonds','💎',2500],['nif','color','classicColor','Classic','●',0,'#172334'],['nif','color','blue','Blue','🔵',150,'#2563eb'],['nif','color','pink','Pink','🩷',150,'#b42375'],['nif','color','purple','Purple','🟣',250,'#7543a8'],['nif','color','gold','Gold','🟡',1500,'#946200'],['nif','color','rainbow','Rainbow','🌈',3000,'#235c8c'],['nif','fx','none','No effect','–',0],['nif','fx','spark','Sparkles','✨',800],['nif','fx','snow','Snow','❄️',1000],['nif','fx','flame','Flames','🔥',1500],['player','food','nofood','No food','–',0],['player','food','berry','Strawberry','🍓',250],['player','food','pizza','Pizza','🍕',500],['player','food','cake','Cake','🍰',900],['player','hat','nohat','No hat','–',0],['player','hat','crown','Crown','👑',10000],['player','hat','bow','Bow','🎀',500],['player','flair','noflair','No flair','–',0],['player','flair','starflair','Star flair','⭐',1000],['player','flair','legend','Legend flair','💎',20000],['player','starter','eggBuy','Extra egg','🥚',2000],['player','starter','catBuy','Extra caterpillar','🐛',2000]];
+function equipped(cat){return catalog.find(i=>i[1]===cat&&i[2]===P.equip[cat])||catalog.find(i=>i[1]===cat&&i[5]===0)}
+function decorate(d){let item=equipped('dot');if(item&&item[2]!=='classic')d.querySelectorAll('.dot').forEach(p=>{p.classList.add('skin');p.textContent=item[4]});return d}
+function renderArc(){let r=run,b=buddyLook(buddy()),compare=cg==='domino'&&cl===3;let prompt=cg==='nif'?'Listen and find the number!':compare&&r.step===0?'Which has more?':'How many dots?';let color=equipped('color')?.[6]||'#172334',fx=equipped('fx');arcShow(`<div class="arcStats"><span id="arcTime">${ct===60?'1:00':'0:20'}</span><span>🔥 ${r.streak}</span><span>Score: ${r.score}</span><button class="stop" aria-label="End round" onclick="setup(cg)">×</button></div><div class="meter"><div id="arcMeter" style="width:100%"></div></div><div class="arcPrompt">${prompt}</div><div id="arcStage" class="arcStage"></div><div id="answers" class="answerRow">${compare&&r.step===0?'':r.opts.map(n=>`<button class="answer" ${r.locked?'disabled':''} style="${cg==='nif'?'color:'+color:''}" onclick="answerArc(${n},this)">${n}${cg==='nif'&&fx&&fx[2]!=='none'?`<span class="arcFx">${fx[4]}</span>`:''}</button>`).join('')}</div><div class="feedback" id="arcFeedback"></div><div>${b.icon} ${equipped('food')?.[5]?equipped('food')[4]:''}</div>`);let st=$('arcStage');if(cg==='nif'){st.innerHTML='<button class="arcBtn" style="font-size:36px" aria-label="Replay number" onclick="replay()">🔊</button>'}else if(compare){r.q.forEach((pair,i)=>{if(r.step===1&&sum(pair)!==r.correct)return;let d=decorate(makeDomino(...pair));if(r.step===0){d.classList.add('compareTile');d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-label',i===0?'Left domino':'Right domino');d.onclick=()=>comparePick(i,d);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();comparePick(i,d)}}}st.append(d)})}else if(cl===1){let d=document.createElement('div');d.className='domino die';d.append(dots(r.q));st.append(decorate(d))}else st.append(decorate(makeDomino(...r.q)));if(r.deadline)clockArc()}
+function replay(){if(run&&cg==='nif'&&!run.locked)speech('Find '+run.correct+'!')}
+function canAnswer(){if(!run||run.locked)return false;if(run.deadline&&performance.now()>=run.deadline){endArc();return false}return true}
+function comparePick(i,el){if(!canAnswer()||run.step!==0)return;run.locked=true;if(sum(run.q[i])===run.correct){chime();run.step=1;run.locked=false;renderArc()}else{el.classList.add('tileBad');[...$('arcStage').children].find((_,j)=>j!==i)?.classList.add('tileGood');miss('This one has more dots!')}}
+function answerArc(n,el){if(!canAnswer())return;run.locked=true;document.querySelectorAll('.answer').forEach(b=>b.disabled=true);if(n===run.correct){el.classList.add('good');run.score++;run.streak++;run.best=Math.max(run.best,run.streak);chime();let token=serial;setTimeout(()=>{if(token===serial&&run)nextArc()},130)}else{el.classList.add('bad');let b=[...document.querySelectorAll('.answer')].find(b=>Number(b.childNodes[0].textContent)===run.correct);b?.classList.add('good');miss('So close! The answer is '+run.correct+'!')}}
+function miss(text){run.wrong++;run.streak=0;$('arcFeedback').textContent='So close!';let token=serial;const advance=()=>{if(token===serial&&run)nextArc()};if(!P.muted||cg==='nif')speech(text,advance);else setTimeout(advance,900)}
+function endArc(){if(!run)return;let r=run,old=P.records[key()]||0,earned=r.score*[10,15,25][cl-1],xp=r.score*cl,b=buddy(),before=b?buddyLook(b).name:'';P.coins+=earned;P.rounds++;P.records[key()]=Math.max(old,r.score);if(b)b.xp+=xp;persist();clearArc();let evolve=b&&(!b.branch&&b.xp>=50||buddyLook(b).name!==before);arcShow(top('Round complete')+`<div class="welcome">${r.score>old?'🎉 NEW RECORD!':'★ Great practice!'}</div><div class="arcResult">${r.score}</div><p>Correct problems · ${r.wrong} missed</p><div class="arcGrid"><div class="arcCard">🪙 <strong>+${earned}</strong> Coins</div><div class="arcCard">🔥 <strong>${r.best}</strong> Best streak</div><div class="arcCard">🏆 <strong>${P.records[key()]}</strong> Personal best</div>${b?`<div class="arcCard">${buddyLook(b).icon} <strong>+${xp} XP</strong></div>`:''}</div>${!b?'<button class="buy" onclick="chooseStarter(true)">🎁 Choose your first buddy!</button>':evolve?'<button class="buy" onclick="myBuddy()">✨ Buddy evolution!</button>':''}<div class="controls"><button class="new" onclick="${!b?'chooseStarter(true)':'startArc()'}">${!b?'Choose buddy':'PLAY AGAIN'}</button><button class="home" onclick="${!b?'chooseStarter(true)':'arcadeHome()'}">Home</button></div>`);if(!b)chooseStarter(true)}
+function records(){clearArc();arcShow(top('My Records')+Object.keys(names).map(g=>`<h3>${names[g]}</h3><div class="arcGrid">${[1,2,3].map(l=>`<div class="arcCard"><strong>Level ${l}</strong><span>20s: ${P.records[g+':'+l+':20']||0}</span><span>60s: ${P.records[g+':'+l+':60']||0}</span></div>`).join('')}</div>`).join(''))}
+function shop(tab=shopTab){clearArc();shopTab=tab;arcShow(top('Shop')+`<div class="arcMenu">${[['domino','⚄ Dots & Boxes'],['nif','🥷 Number Ninjas'],['player','👑 Player']].map(([k,n])=>`<button class="arcBtn ${tab===k?'selected':''}" onclick="shop('${k}')">${n}</button>`).join('')}</div><div class="arcGrid">${catalog.filter(i=>i[0]===tab).map(i=>{let owned=i[5]===0||P.owned.includes(i[2]),using=equipped(i[1])?.[2]===i[2];return `<div class="arcCard"><div class="symbol">${i[4]}</div><strong>${i[3]}</strong><small>${owned?'Owned':'🪙 '+i[5].toLocaleString()}</small><button class="buy" ${using||!owned&&P.coins<i[5]?'disabled':''} onclick="buyItem('${i[2]}')">${using?'✓ USING':owned?'✓ USE':'$ BUY'}</button></div>`}).join('')}</div>`)}
+function buyItem(id){let i=catalog.find(i=>i[2]===id);if(!i)return;if(i[1]==='starter'){if(P.coins<i[5])return;P.coins-=i[5];P.buddies.push({root:id==='eggBuy'?'egg':'caterpillar',xp:0,branch:''});P.active=P.buddies.length-1;persist();myBuddy();return}if(i[5]&&!P.owned.includes(id)){if(P.coins<i[5])return;P.coins-=i[5];P.owned.push(id)}P.equip[i[1]]=id;persist();shop()}
+function chooseStarter(free){if(buddy()){myBuddy();return}pending='';arcShow(top('Your first buddy')+'<div class="welcome">Choose your buddy!</div><div id="starterOptions" class="arcGrid"></div><button id="confirmBuddy" class="buy" disabled onclick="confirmStarter()">✓ CHOOSE</button>');renderStarter()}
+function renderStarter(){$('starterOptions').innerHTML=['egg','caterpillar'].map(k=>`<button class="arcBtn ${pending===k?'selected':''}" onclick="pending='${k}';renderStarter()"><div class="buddyBig">${trees[k].icon}</div>${trees[k].name}</button>`).join('');$('confirmBuddy').disabled=!pending}
+function confirmStarter(){if(!pending||buddy())return;P.buddies.push({root:pending,xp:0,branch:''});P.active=0;persist();myBuddy()}
+function myBuddy(){clearArc();let b=buddy();if(!b){if(P.rounds)chooseStarter(true);else arcShow(top('My Buddy')+'<div class="buddyBig">❔</div><p>Finish your first competitive round to choose a buddy!</p>');return}let look=buddyLook(b),target=b.branch?(b.xp<250?250:b.xp<750?750:750):50;arcShow(top('My Buddy')+`<div class="arcCard"><div>${equipped('hat')?.[5]?equipped('hat')[4]:''}</div><div class="buddyBig">${look.icon}</div><strong>${look.name} ${equipped('flair')?.[5]?equipped('flair')[4]:''}</strong><div style="font-size:32px">${equipped('food')?.[5]?equipped('food')[4]:''}</div><p>XP: ${b.xp} / ${target}</p><div class="meter" style="width:100%"><div style="width:${Math.min(100,b.xp/target*100)}%"></div></div></div>${!b.branch&&b.xp>=50?`<h3>Choose an evolution!</h3><div class="arcGrid">${trees[b.root].branches.map(k=>`<button class="arcBtn" onclick="pickBranch('${k}')"><div class="buddyBig">${trees[k].icon}</div>${trees[k].name}</button>`).join('')}</div><div id="branchConfirm"></div>`:''}<h3>Your buddies</h3><div class="arcGrid">${P.buddies.map((x,i)=>`<button class="arcBtn ${i===P.active?'selected':''}" onclick="P.active=${i};persist();myBuddy()">${buddyLook(x).icon} ${buddyLook(x).name}</button>`).join('')}</div><button class="home" onclick="shop('player')">🛍️ Player shop</button>`)}
+function pickBranch(k){let b=buddy();if(!b||b.branch||!trees[b.root].branches.includes(k))return;$('branchConfirm').innerHTML=`<p>Become ${trees[k].name}?</p><button class="buy" onclick="confirmBranch('${k}')">✓ CONFIRM</button>`}
+function confirmBranch(k){let b=buddy();if(b&&!b.branch&&b.xp>=50&&trees[b.root].branches.includes(k)){b.branch=k;persist();myBuddy()}}
+if(location.hash==='#classroom')adultMode();
+
+</script>
+</body></html>
