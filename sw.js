@@ -1,5 +1,5 @@
 const PREFIX='daley-games:'+self.registration.scope+':';
-const CACHE=PREFIX+'1.0.0-shop-20261205-1';
+const CACHE=PREFIX+'1.0.0-audio-little-20261205-1';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('message',event=>{if(event.data==='ACTIVATE_UPDATE')self.skipWaiting()});
