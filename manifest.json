@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Daley Games",
-  "short_name": "Daley Games",
+  "name": "Play Daley",
+  "short_name": "Play Daley",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
